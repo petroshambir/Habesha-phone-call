@@ -15,14 +15,14 @@ const AdminDashboard = () => {
   const [rateSettings, setRateSettings] = useState({ manualRate: "", useManual: false });
 
   // 🔄 ሓዳስ ክፍሊ 2፦ እቲ useEffect ሕጂ በታ ዝተመርጸት ሃገር ክጽበ ዳይናሚክ ጌርናዮ ኣለና
-  useEffect(() => { 
-    fetchStats(); 
-    fetchCurrentRate(selectedCurrency); 
+  useEffect(() => {
+    fetchStats();
+    fetchCurrentRate(selectedCurrency);
   }, [selectedCurrency]);
 
   const fetchStats = async () => {
     try {
-      const res = await axios.get("https://habesha-phone-call-4.onrender.com/api/admin/stats");
+      const res = await axios.get("https://habeshatele.tech/api/admin/stats");
       if (res.data.success) {
         const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
         const formattedData = res.data.stats.map(item => {
@@ -42,17 +42,17 @@ const AdminDashboard = () => {
   // 🔄 ሓዳስ ክፍሊ 3፦ እዛ fetchCurrentRate ሕጂ ዝተመርጸት ሃገር (Currency) ተቐቢላ ካብ DB ዳታ ተምጽእ
   const fetchCurrentRate = async (currencyCode) => {
     try {
-      const res = await axios.get(`https://habesha-phone-call-4.onrender.com/api/auth/get-current-rate/${currencyCode}`); 
+      const res = await axios.get(`https://habeshatele.tech/api/auth/get-current-rate/${currencyCode}`);
       if (res.data.success && res.data.settings) {
         setRateSettings({
           manualRate: res.data.settings.manualRate,
-          useManual: res.data.settings.useManualRate 
+          useManual: res.data.settings.useManualRate
         });
       } else {
         setRateSettings({ manualRate: "", useManual: false });
       }
-    } catch (err) { 
-        console.log("No previous settings found for " + currencyCode); 
+    } catch (err) {
+        console.log("No previous settings found for " + currencyCode);
         setRateSettings({ manualRate: "", useManual: false });
     }
   };
@@ -65,9 +65,9 @@ const AdminDashboard = () => {
     }
 
     try {
-      const response = await axios.post("https://habesha-phone-call-4.onrender.com/api/auth/admin/update-rate", {
-        currency: selectedCurrency, 
-        useManualRate: rateSettings.useManual, 
+      const response = await axios.post("https://habeshatele.tech/api/auth/admin/update-rate", {
+        currency: selectedCurrency,
+        useManualRate: rateSettings.useManual,
         manualRate: rateSettings.manualRate || 0
       });
       if (response.data.success) {
@@ -80,7 +80,7 @@ const AdminDashboard = () => {
     if (manualData.phone === "+" || !manualData.minutes) return alert("በጃኻ ኩሉ መልእ!");
     setLoading(true);
     try {
-      const res = await axios.put("https://habesha-phone-call-4.onrender.com/api/admin/manual-update", {
+      const res = await axios.put("https://habeshatele.tech/api/admin/manual-update", {
         phone: manualData.phone,
         minutesToAdd: manualData.minutes
       });
@@ -99,7 +99,7 @@ const AdminDashboard = () => {
     <div className="min-h-screen bg-[#020617] text-white p-8 font-sans">
       <h1 className="text-3xl font-black text-yellow-500 mb-8 italic uppercase tracking-tighter">Admin Control Panel</h1>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        
+
         {/* User Distribution */}
         <div className="bg-white/5 p-6 rounded-3xl border border-white/10 flex flex-col">
           <div className="flex items-center gap-3 mb-8">
@@ -143,14 +143,14 @@ const AdminDashboard = () => {
             <Settings />
             <h2 className="text-xl font-bold uppercase">Exchange Rate Control</h2>
           </div>
-          
+
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
-            
+
             {/* 📍 እቲ ዝተወሰኸ Dropdown መምረጺ ሃገራት (ብዝበለጸ UI) */}
             <div className="bg-black/40 p-4 rounded-2xl border border-white/5">
               <p className="text-[10px] opacity-40 uppercase font-black mb-2 italic">Select Currency</p>
-              <select 
-                value={selectedCurrency} 
+              <select
+                value={selectedCurrency}
                 onChange={(e) => setSelectedCurrency(e.target.value)}
                 className="w-full bg-transparent text-lg font-black text-yellow-500 outline-none cursor-pointer"
               >

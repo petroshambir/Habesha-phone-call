@@ -36,7 +36,7 @@
 //         const userPhone = localStorage.getItem("userPhone");
 //         if (!userPhone) return navigate("/login");
 
-//         const userRes = await axios.get(`https://habesha-phone-call-4.onrender.com/api/auth/current-user?phone=${encodeURIComponent(userPhone)}`);
+//         const userRes = await axios.get(`https://habeshatele.tech/api/auth/current-user?phone=${encodeURIComponent(userPhone)}`);
 
 //         if (userRes.data.success) {
 //           const currency = userRes.data.currency || "USD";
@@ -46,13 +46,13 @@
 //           setUserData({ phone: userRes.data.phone, currency: currency, country: countryCode });
 
 //           // 1. ዝተሰማምዐ Payment Methods ምውጻእ
-//           const payRes = await axios.get(`https://habesha-phone-call-4.onrender.com/api/auth/payment-methods/${countryCode}`);
+//           const payRes = await axios.get(`https://habeshatele.tech/api/auth/payment-methods/${countryCode}`);
 //           if (payRes.data.success) {
 //               setAvailableMethods(payRes.data.methods);
 //           }
 
 //           // 2. ዋጋ ሬት ምውጻእ
-//           const adminRateRes = await axios.get(`https://habesha-phone-call-4.onrender.com/api/auth/get-current-rate/${currency}`);
+//           const adminRateRes = await axios.get(`https://habeshatele.tech/api/auth/get-current-rate/${currency}`);
 //           const adminSettings = adminRateRes.data.settings;
 
 //           if (adminSettings) {
@@ -94,7 +94,7 @@
     
 //     setIsProcessing(true);
 //     try {
-//       const response = await axios.put('https://habesha-phone-call-4.onrender.com/api/auth/add-minutes', {
+//       const response = await axios.put('https://habeshatele.tech/api/auth/add-minutes', {
 //         phone: userData.phone,
 //         minutesToAdd: selectedPackage.mins
 //       });
@@ -364,7 +364,7 @@
 // } from "lucide-react";
 // import { parsePhoneNumberFromString } from "libphonenumber-js";
 
-// const API = "https://habesha-phone-call-4.onrender.com/api";
+// const API = "https://habeshatele.tech/api";
 
 // const PACKAGES = [
 //   {
@@ -1511,7 +1511,7 @@ import {
 } from "lucide-react";
 import { parsePhoneNumberFromString } from "libphonenumber-js";
 
-const API = "https://habesha-phone-call-4.onrender.com/api";
+const API = "https://habeshatele.tech/api";
 
 const PACKAGES = [
   { id: "15-minutes", mins: 15, usd: 3.00 },

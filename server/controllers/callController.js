@@ -96,16 +96,18 @@ function sendAMIAction(action) {
         const socket = new net.Socket();
         let buffer = '';
         let loggedIn = false;
+        let actionAccepted = false;
         let completed = false;
 
         const actionId = `habesha-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
         const timer = setTimeout(() => {
-            finish(new Error('Asterisk AMI request timed out.'));
-        }, 10000);
+            finish(new Error('Asterisk AMI OriginateResponse timed out.'));
+        }, 45000);
 
         function finish(error, response) {
             if (completed) return;
+
             completed = true;
             clearTimeout(timer);
             socket.destroy();
@@ -119,7 +121,7 @@ function sendAMIAction(action) {
                 `Action: Login\r\n` +
                 `Username: ${AMI_USERNAME}\r\n` +
                 `Secret: ${AMI_SECRET}\r\n` +
-                `Events: off\r\n\r\n`
+                `Events: on\r\n\r\n`
             );
         });
 
@@ -153,23 +155,52 @@ function sendAMIAction(action) {
                     continue;
                 }
 
-                if (!message.includes(`ActionID: ${actionId}`)) {
+                const messageActionId = message.match(
+                    /^ActionID:\s*(.+)$/im
+                );
+
+                if (!messageActionId || messageActionId[1].trim() !== actionId) {
+                    continue;
+                }
+
+                if (/Event:\s*OriginateResponse/i.test(message)) {
+                    if (/Response:\s*Success/i.test(message)) {
+                        if (!/Uniqueid:\s*[^\r\n]+/i.test(message)) {
+                            finish(new Error('OriginateResponse has no Uniqueid.'));
+                        } else {
+                            finish(null, message);
+                        }
+                    } else {
+                        finish(new Error(
+                            'Asterisk call originate failed: ' + message
+                        ));
+                    }
+
                     continue;
                 }
 
                 if (/Response:\s*Error/i.test(message)) {
-                    finish(new Error(message));
-                } else if (/Response:\s*Success/i.test(message)) {
-                    finish(null, message);
+                    finish(new Error('Asterisk AMI Originate action failed.'));
+                    continue;
+                }
+
+                if (/Response:\s*Success/i.test(message)) {
+                    actionAccepted = true;
                 }
             }
         });
 
-        socket.on('error', (error) => finish(error));
+        socket.on('error', (error) => {
+            finish(error);
+        });
 
         socket.on('close', () => {
             if (!completed) {
-                finish(new Error('Asterisk AMI connection closed.'));
+                finish(new Error(
+                    actionAccepted
+                        ? 'AMI connection closed before OriginateResponse.'
+                        : 'Asterisk AMI connection closed.'
+                ));
             }
         });
 

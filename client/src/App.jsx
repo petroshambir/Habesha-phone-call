@@ -8,7 +8,7 @@
 // import VerifyOTP from './components/VerifyOTP';
 // import BuyCard from "./components/BuyCard";
 // import AdminDashboard from './components/AdminDashboard';
-
+import SipRegistrationTest from './telephony/SipRegistrationTest';
 // function App() {
 //   return (
 //     <Routes>
@@ -27,6 +27,7 @@
 //       {/* ዘይፍለጥ Path እንተመጸ ናብ Register ክምለስ */}
 //       <Route path="*" element={<Navigate to="/" />} />
 //       <Route path="/admin-dashboard" element={<AdminDashboard />} />
+<Route path="/sip-test" element={<SipRegistrationTest />} />
 //     </Routes>
 //   );
 // }

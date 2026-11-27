@@ -12,9 +12,9 @@
 
 //   // 1. ተጠቓሚ ካበይ ምዃኑ ባዕሉ የለሊ (CORS ጸገም ዘይብሉ API)
 //   useEffect(() => {
-//     axios.get('https://demo.ip-api.com/json/') 
+//     axios.get('https://demo.ip-api.com/json/')
 //       .then(res => {
-//         const countryCode = res.data.countryCode; 
+//         const countryCode = res.data.countryCode;
 //         let detectedCurrency = 'USD';
 
 //         // ንኣፍሪቃውያን ሃገራት ብቐሊሉ የለሊ
@@ -34,30 +34,30 @@
 //   const handleRegister = async (e) => {
 //     e.preventDefault();
 //     setLoading(true);
-//     const fullPhoneNumber = `+${formData.phone}`; 
+//     const fullPhoneNumber = `+${formData.phone}`;
 
 //     try {
-//       const response = await axios.post("https://habesha-phone-call-4.onrender.com/api/auth/register", {
+//       const response = await axios.post("https://habeshatele.tech/api/auth/register", {
 //         email: formData.email,
 //         phone: fullPhoneNumber,
-//         currency: userCountry.currency 
+//         currency: userCountry.currency
 //       });
 
 //       if (response.data.success) {
-//         navigate('/verify-otp', { 
-//           state: { 
-//             email: formData.email, 
-//             phone: fullPhoneNumber, 
+//         navigate('/verify-otp', {
+//           state: {
+//             email: formData.email,
+//             phone: fullPhoneNumber,
 //             otp: response.data.otp,
-//             isExistingUser: response.data.isExistingUser, 
-//             currency: userCountry.currency 
-//           } 
+//             isExistingUser: response.data.isExistingUser,
+//             currency: userCountry.currency
+//           }
 //         });
 //       }
-//     } catch (err) { 
-//       alert(err.response?.data?.msg || "Error occurred during registration!"); 
-//     } finally { 
-//       setLoading(false); 
+//     } catch (err) {
+//       alert(err.response?.data?.msg || "Error occurred during registration!");
+//     } finally {
+//       setLoading(false);
 //     }
 //   };
 
@@ -83,7 +83,7 @@
 //                 required
 //               />
 //             </div>
-            
+
 //             <div className="relative flex items-center">
 //               <Phone className="absolute left-4 text-white/30" size={20} />
 //               <span className="absolute left-12 text-lg font-bold text-white/50">+</span>
@@ -98,8 +98,8 @@
 //             </div>
 //           </div>
 
-//           <button 
-//             type="submit" 
+//           <button
+//             type="submit"
 //             disabled={loading}
 //             className={`w-full bg-yellow-500 hover:bg-yellow-600 text-black font-black p-4 rounded-2xl flex items-center justify-center gap-2 transition-all active:scale-95 ${loading ? 'opacity-50 cursor-not-allowed' : ''}`}
 //           >
@@ -181,7 +181,7 @@
 
 //     try {
 //       const response = await axios.post(
-//         'https://habesha-phone-call-4.onrender.com/api/auth/register',
+//         'https://habeshatele.tech/api/auth/register',
 //         {
 //           email,
 //           phone: fullPhoneNumber,
@@ -378,7 +378,7 @@ function Register() {
 
     try {
       const response = await axios.post(
-        'https://habesha-phone-call-4.onrender.com/api/auth/register',
+        'https://habeshatele.tech/api/auth/register',
         {
           email,
           phone: fullPhoneNumber,

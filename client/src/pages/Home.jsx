@@ -1,15 +1,15 @@
 
 // import { useState, useEffect, useRef } from "react";
 // import axios from "axios";
-// import { Phone, PhoneOff, Delete, Volume2, VolumeX, LogOut, Clock, Grid, CreditCard } from "lucide-react"; 
-// import { useNavigate, useLocation } from "react-router-dom"; 
+// import { Phone, PhoneOff, Delete, Volume2, VolumeX, LogOut, Clock, Grid, CreditCard } from "lucide-react";
+// import { useNavigate, useLocation } from "react-router-dom";
 
 // // 🎯 እቲ ናትካ ናይ Backend URL ኣብዚ ይቕመጥ
-// const BACKEND_URL = "https://habesha-phone-call-4.onrender.com";
+// const BACKEND_URL = "https://habeshatele.tech";
 
 // function Home({ phone, onLogout }) {
 //   const navigate = useNavigate();
-//   const location = useLocation(); 
+//   const location = useLocation();
 //   const [number, setNumber] = useState("");
 //   const [isCalling, setIsCalling] = useState(false);
 //   const [isAnswered, setIsAnswered] = useState(false);
@@ -45,20 +45,56 @@
 //     return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
 //   };
 
-//   const fetchMinutesFromDB = async () => {
-//     let userPhone = phone || location.state?.userPhone || localStorage.getItem("userPhone");
-//     if (!userPhone || userPhone === "No Phone") return;
-//     if (!userPhone.startsWith('+')) { userPhone = `+${userPhone}`; }
+  const fetchMinutesFromDB = async () => {
+    const token = localStorage.getItem("token");
 
-//     try {
-//       const response = await axios.get(`${BACKEND_URL}/api/auth/user-minutes?phone=${encodeURIComponent(userPhone)}`);
-//       if (response.data.success) {
-//         setSecondsLeft(parseToSeconds(response.data.minutes));
-//         localStorage.setItem("userPhone", userPhone);
-//       }
-//     } catch (error) { console.error("Fetch Error", error); }
-//   };
-  
+    if (!token) {
+      console.error("Authentication token missing. Please login again.");
+      return;
+    }
+
+    try {
+      const response = await axios.get(
+        `${BACKEND_URL}/api/auth/user-minutes`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      if (response.data.success) {
+        setSecondsLeft(parseToSeconds(response.data.minutes));
+      }
+    } catch (error) {
+      console.error("Fetch Minutes Error:", error.response?.data || error.message);
+    }
+  };
+
+  const syncMinutesWithDB = async (currentSeconds) => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      console.error("Authentication token missing.");
+      return;
+    }
+
+    try {
+      await axios.put(
+        `${BACKEND_URL}/api/auth/update-minutes`,
+        {
+          remainingMinutes: formatToDisplay(currentSeconds)
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+    } catch (err) {
+      console.error("DB Update Error:", err.response?.data || err.message);
+    }
+  };
 //   const syncMinutesWithDB = async (currentSeconds) => {
 //     const userPhone = phone || localStorage.getItem("userPhone");
 //     if (!userPhone) return;
@@ -71,7 +107,7 @@
 //   };
 
 //   useEffect(() => {
-//     fetchMinutesFromDB(); 
+//     fetchMinutesFromDB();
 //     window.addEventListener("focus", fetchMinutesFromDB);
 //     return () => window.removeEventListener("focus", fetchMinutesFromDB);
 //   }, [phone, location.state?.refresh]);
@@ -83,10 +119,10 @@
 //       timerInterval = setInterval(() => {
 //         setSecondsLeft(prev => {
 //           const nextValue = prev - 1;
-//           if (nextValue <= 0) { 
-//             clearInterval(timerInterval); 
+//           if (nextValue <= 0) {
+//             clearInterval(timerInterval);
 //             handleHangUp(0); // 🎯 00:00 ምዃኑ ን Database ኣገድዶ!
-//             return 0; 
+//             return 0;
 //           }
 //           if (nextValue % 5 === 0) { syncMinutesWithDB(nextValue); }
 //           if (nextValue === 60) warningVoice.current.play().catch(() => {});
@@ -100,9 +136,9 @@
 //   // 🛑 ዝተስተኻኸለ ናይ ስልኪ ምዕጻው ሎጂክ (ምስ Twilio / Backend ዝተኣሳሰረ)
 //   const handleHangUp = async (forcedSeconds = null) => {
 //     const finalSecondsToSend = forcedSeconds !== null ? forcedSeconds : secondsLeft;
-    
+
 //     // 1. ፈለማ ምስ DB Minutes ኣጣዕም
-//     await syncMinutesWithDB(finalSecondsToSend); 
+//     await syncMinutesWithDB(finalSecondsToSend);
 
 //     // 2. 📞 [ናይ Twilio ምዕጻው] ነቲ ኣብ ሰርቨር ዘሎ ጻውዒት ንምዕጻው ናብ Backend ንልእኽ
 //     const currentCallSid = localStorage.getItem("currentCallSid");
@@ -114,7 +150,7 @@
 //         console.error("Failed to hangup call from Twilio side", err);
 //       }
 //     }
-    
+
 //     if (number || callStatus) {
 //       setCallHistory(prev => [{
 //         to: number || "Unknown",
@@ -127,21 +163,21 @@
 //     setIsCalling(false);
 //     setIsAnswered(false);
 //     setCallStatus(null);
-//     setNumber(""); 
-    
+//     setNumber("");
+
 //     audioRef.current.pause();
 //     audioRef.current.currentTime = 0;
 //   };
 
 //   // 📞 ዝተስተኻኸለ ናይ ምድዋል ሎጂክ
 //   // const startCall = async (customNumber = null) => {
-//   //   const targetNumber = String(customNumber || number || "").trim(); 
+//   //   const targetNumber = String(customNumber || number || "").trim();
 //   //   if (!targetNumber || targetNumber.length < 8) return alert("በጃካ ቅኑዕ ቁጺሪ የቱ");
 //   //   if (secondsLeft <= 0) return alert("No minutes left!");
 
 //   //   setIsCalling(true);
 //   //   setCallStatus('ringing');
-    
+
 //   //   // ንግዚኡ ናይ ሪንግ ድምጺ ንምስማዕ
 //   //   audioRef.current.volume = isSpeakerOn ? 1.0 : 0.2;
 //   //   audioRef.current.loop = true;
@@ -149,24 +185,24 @@
 
 //   //   try {
 //   //     const userPhone = phone || localStorage.getItem("userPhone");
-      
+
 //   //     // 🔗 ናብ Backend ጻውዒት ይለኣኽ (Twilio Call ንኽጅምር)
 //   //     const response = await axios.post(`${BACKEND_URL}/api/call/make-call`, {
-//   //       fromNumber: userPhone, 
-//   //       toNumber: targetNumber 
+//   //       fromNumber: userPhone,
+//   //       toNumber: targetNumber
 //   //     });
 
 //   //     if (response.data.success) {
 //   //       // 🔥 Twilio ዝሃበና Call SID (መለለዪ ጻውዒት) ንዕጽውታ ክንጥቀመሉ ንዕቅቦ
 //   //       localStorage.setItem("currentCallSid", response.data.callSid);
-        
+
 //   //       // 💡 ቴስት ንምግባር፡ እቲ ስልኪ ምስ ተላዕለ (Answered ምስ ኮነ) ንግዚኡ ባዕሉ Connected ክኸውን እዚ ጌርናዮ ኣለና
 //   //       // ኣብ መጻኢ ብ Webhook ክስተኻኸል ይኽእል እዩ።
 //   //       setTimeout(() => {
 //   //         setIsAnswered(true);
 //   //         setCallStatus('connected');
 //   //         audioRef.current.pause();
-//   //       }, 5000); 
+//   //       }, 5000);
 
 //   //     } else {
 //   //       alert("Call failed: " + response.data.message);
@@ -181,13 +217,13 @@
 // //// 📞 ዝተስተኻኸለ ናይ ምድዋል ሎጂክ (Twilio Ready)
 
 // const startCall = async (customNumber = null) => {
-//   const targetNumber = String(customNumber || number || "").trim(); 
+//   const targetNumber = String(customNumber || number || "").trim();
 //   if (!targetNumber || targetNumber.length < 8) return alert("በጃካ ቅኑዕ ቁጺሪ የቱ");
 //   if (secondsLeft <= 0) return alert("No minutes left!");
 
 //   setIsCalling(true);
 //   setCallStatus('ringing');
-  
+
 //   // ንግዚኡ ናይ ሪንግ ድምጺ ንምስማዕ
 //   audioRef.current.volume = isSpeakerOn ? 1.0 : 0.2;
 //   audioRef.current.loop = true;
@@ -200,24 +236,24 @@
 //     // 🔗 ጻውዒት ናብ Backend (Twilio) ይለኣኽ
 //     // 🍏 ፍታሕ: እቲ URL ካብ /api/auth/call/make-call ናብ /api/call/make-call ተቐይሩ ኣሎ!
 //     // const response = await axios.post(`${BACKEND_URL}/api/call/make-call`, {
-//     //   fromNumber: userPhone, 
-//     //   toNumber: targetNumber 
+//     //   fromNumber: userPhone,
+//     //   toNumber: targetNumber
 //     // });
 //     const response = await axios.post(`${BACKEND_URL}/api/auth/call/make-call`, {
-//     fromNumber: userPhone, 
-//     toNumber: targetNumber 
+//     fromNumber: userPhone,
+//     toNumber: targetNumber
 // });
 
 //     if (response.data.success) {
 //       // 🔥 Twilio ዝሃበና Call SID (መለለዪ ጻውዒት) ንዕጽውታ ክንጥቀመሉ ንዕቅቦ
 //       localStorage.setItem("currentCallSid", response.data.callSid);
-      
+
 //       // 💡 ንግዚኡ እቲ ስልኪ ምስ ተላዕለ (Answered ምስ ኮነ) ባዕሉ Connected ክኸውን እዚ ጌርናዮ ኣለና
 //       // setTimeout(() => {
 //       //   setIsAnswered(true);
 //       //   setCallStatus('connected');
 //       //   audioRef.current.pause();
-//       // }, 5000); 
+//       // }, 5000);
 
 //     } else {
 //       alert("Call failed: " + (response.data.msg || "Error"));
@@ -261,7 +297,7 @@
 //     const newState = !isSpeakerOn;
 //     setIsSpeakerOn(newState);
 //     if (audioRef.current) {
-//       audioRef.current.volume = newState ? 1.0 : 0.2; 
+//       audioRef.current.volume = newState ? 1.0 : 0.2;
 //     }
 //   };
 
@@ -303,7 +339,7 @@
 //         </div>
 //       );
 //     }
-    
+
 //     return (
 //       <div className="flex flex-col h-full justify-evenly">
 //         <div className="shrink-0 text-center relative h-16 flex items-center justify-center">
@@ -313,14 +349,14 @@
 //               <p className="text-white/40 text-xs mt-1 italic tracking-widest">{number}</p>
 //             </div>
 //           ) : (
-//             <input 
-//               ref={inputRef} 
-//               type="text" 
-//               value={number} 
+//             <input
+//               ref={inputRef}
+//               type="text"
+//               value={number}
 //               inputMode="none"
-//               className={`w-full max-w-[320px] px-2 bg-transparent text-white font-bold h-14 text-center outline-none italic tracking-widest caret-yellow-400 transition-all duration-150 ${getFontSizeClass()}`} 
-//               style={{ caretWidth: '2px' }} 
-//               onChange={() => {}} 
+//               className={`w-full max-w-[320px] px-2 bg-transparent text-white font-bold h-14 text-center outline-none italic tracking-widest caret-yellow-400 transition-all duration-150 ${getFontSizeClass()}`}
+//               style={{ caretWidth: '2px' }}
+//               onChange={() => {}}
 //             />
 //           )}
 //         </div>
@@ -339,8 +375,8 @@
 //             {isSpeakerOn ? <Volume2 size={22} /> : <VolumeX size={22} />}
 //           </button>
 
-//           <button 
-//             className={`p-6 rounded-full shadow-xl transition-all duration-300 ${isCalling ? 'bg-red-600 scale-110 shadow-red-500/20 rotate-[135deg]' : 'bg-green-500 active:scale-90 shadow-green-500/20'}`} 
+//           <button
+//             className={`p-6 rounded-full shadow-xl transition-all duration-300 ${isCalling ? 'bg-red-600 scale-110 shadow-red-500/20 rotate-[135deg]' : 'bg-green-500 active:scale-90 shadow-green-500/20'}`}
 //             onClick={() => {
 //               if (isCalling) {
 //                 handleHangUp();
@@ -378,7 +414,7 @@
 //       </div>
 
 //       <div className="flex-1 w-full flex flex-col justify-between px-6 pb-2 min-h-0 overflow-hidden">
-//         {renderTabContent()} 
+//         {renderTabContent()}
 //       </div>
 
 //       <div className="w-full bg-black/90 backdrop-blur-xl border-t border-violet-900 flex justify-around items-center py-3 shrink-0">
@@ -394,15 +430,15 @@
 
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
-import { Phone, PhoneOff, Delete, Volume2, VolumeX, LogOut, Clock, Grid, CreditCard } from "lucide-react"; 
-import { useNavigate, useLocation } from "react-router-dom"; 
+import { Phone, PhoneOff, Delete, Volume2, VolumeX, LogOut, Clock, Grid, CreditCard } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
 
 // 🎯 እቲ ናትካ ናይ Backend URL ኣብዚ ይቕመጥ
-const BACKEND_URL = "https://habesha-phone-call-4.onrender.com";
+const BACKEND_URL = "https://habeshatele.tech";
 
 function Home({ phone, onLogout }) {
   const navigate = useNavigate();
-  const location = useLocation(); 
+  const location = useLocation();
   const [number, setNumber] = useState("");
   const [isCalling, setIsCalling] = useState(false);
   const [isAnswered, setIsAnswered] = useState(false);
@@ -439,32 +475,47 @@ function Home({ phone, onLogout }) {
   };
 
   const fetchMinutesFromDB = async () => {
-    let userPhone = phone || location.state?.userPhone || localStorage.getItem("userPhone");
-    if (!userPhone || userPhone === "No Phone") return;
-    if (!userPhone.startsWith('+')) { userPhone = `+${userPhone}`; }
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      console.error("Authentication token missing. Please login again.");
+      return;
+    }
 
     try {
-      const response = await axios.get(`${BACKEND_URL}/api/auth/user-minutes?phone=${encodeURIComponent(userPhone)}`);
+      const response = await axios.get(
+        `${BACKEND_URL}/api/auth/user-minutes`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
       if (response.data.success) {
         setSecondsLeft(parseToSeconds(response.data.minutes));
-        localStorage.setItem("userPhone", userPhone);
       }
-    } catch (error) { console.error("Fetch Error", error); }
-  };
-  
-  const syncMinutesWithDB = async (currentSeconds) => {
-    const userPhone = phone || localStorage.getItem("userPhone");
-    if (!userPhone) return;
-    try {
-      await axios.put(`${BACKEND_URL}/api/auth/update-minutes`, {
-        phone: userPhone,
-        remainingMinutes: formatToDisplay(currentSeconds)
-      });
-    } catch (err) { console.error("❌ DB Update Error", err); }
+    } catch (error) {
+      console.error("Fetch Minutes Error:", error.response?.data || error.message);
+    }
   };
 
+  const syncMinutesWithDB = async (currentSeconds) => {
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    try {
+      await axios.put(
+        `${BACKEND_URL}/api/auth/update-minutes`,
+        { remainingMinutes: formatToDisplay(currentSeconds) },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+    } catch (err) {
+      console.error("DB Update Error:", err.response?.data || err.message);
+    }
+  };
   useEffect(() => {
-    fetchMinutesFromDB(); 
+    fetchMinutesFromDB();
     window.addEventListener("focus", fetchMinutesFromDB);
     return () => window.removeEventListener("focus", fetchMinutesFromDB);
   }, [phone, location.state?.refresh]);
@@ -476,10 +527,10 @@ function Home({ phone, onLogout }) {
       timerInterval = setInterval(() => {
         setSecondsLeft(prev => {
           const nextValue = prev - 1;
-          if (nextValue <= 0) { 
-            clearInterval(timerInterval); 
+          if (nextValue <= 0) {
+            clearInterval(timerInterval);
             handleHangUp(0); // 🎯 00:00 ምዃኑ ን Database ኣገድዶ!
-            return 0; 
+            return 0;
           }
           if (nextValue % 5 === 0) { syncMinutesWithDB(nextValue); }
           if (nextValue === 60) warningVoice.current.play().catch(() => {});
@@ -493,9 +544,9 @@ function Home({ phone, onLogout }) {
   // 🛑 ዝተስተኻኸለ ናይ ስልኪ ምዕጻው ሎጂክ (ምስ Twilio / Backend ዝተኣሳሰረ)
   const handleHangUp = async (forcedSeconds = null) => {
     const finalSecondsToSend = forcedSeconds !== null ? forcedSeconds : secondsLeft;
-    
+
     // 1. ፈለማ ምስ DB Minutes ኣጣዕም
-    await syncMinutesWithDB(finalSecondsToSend); 
+    await syncMinutesWithDB(finalSecondsToSend);
 
     // 2. 📞 [ናይ Twilio ምዕጻው] ነቲ ኣብ ሰርቨር ዘሎ ጻውዒት ንምዕጻው ናብ Backend ንልእኽ
     const currentCallSid = localStorage.getItem("currentCallSid");
@@ -507,7 +558,7 @@ function Home({ phone, onLogout }) {
         console.error("Failed to hangup call from Twilio side", err);
       }
     }
-    
+
     if (number || callStatus) {
       setCallHistory(prev => [{
         to: number || "Unknown",
@@ -520,21 +571,21 @@ function Home({ phone, onLogout }) {
     setIsCalling(false);
     setIsAnswered(false);
     setCallStatus(null);
-    setNumber(""); 
-    
+    setNumber("");
+
     audioRef.current.pause();
     audioRef.current.currentTime = 0;
   };
 
   // 📞 ዝተስተኻኸለ ናይ ምድዋል ሎጂክ
   // const startCall = async (customNumber = null) => {
-  //   const targetNumber = String(customNumber || number || "").trim(); 
+  //   const targetNumber = String(customNumber || number || "").trim();
   //   if (!targetNumber || targetNumber.length < 8) return alert("በጃካ ቅኑዕ ቁጺሪ የቱ");
   //   if (secondsLeft <= 0) return alert("No minutes left!");
 
   //   setIsCalling(true);
   //   setCallStatus('ringing');
-    
+
   //   // ንግዚኡ ናይ ሪንግ ድምጺ ንምስማዕ
   //   audioRef.current.volume = isSpeakerOn ? 1.0 : 0.2;
   //   audioRef.current.loop = true;
@@ -542,24 +593,24 @@ function Home({ phone, onLogout }) {
 
   //   try {
   //     const userPhone = phone || localStorage.getItem("userPhone");
-      
+
   //     // 🔗 ናብ Backend ጻውዒት ይለኣኽ (Twilio Call ንኽጅምር)
   //     const response = await axios.post(`${BACKEND_URL}/api/call/make-call`, {
-  //       fromNumber: userPhone, 
-  //       toNumber: targetNumber 
+  //       fromNumber: userPhone,
+  //       toNumber: targetNumber
   //     });
 
   //     if (response.data.success) {
   //       // 🔥 Twilio ዝሃበና Call SID (መለለዪ ጻውዒት) ንዕጽውታ ክንጥቀመሉ ንዕቅቦ
   //       localStorage.setItem("currentCallSid", response.data.callSid);
-        
+
   //       // 💡 ቴስት ንምግባር፡ እቲ ስልኪ ምስ ተላዕለ (Answered ምስ ኮነ) ንግዚኡ ባዕሉ Connected ክኸውን እዚ ጌርናዮ ኣለና
   //       // ኣብ መጻኢ ብ Webhook ክስተኻኸል ይኽእል እዩ።
   //       setTimeout(() => {
   //         setIsAnswered(true);
   //         setCallStatus('connected');
   //         audioRef.current.pause();
-  //       }, 5000); 
+  //       }, 5000);
 
   //     } else {
   //       alert("Call failed: " + response.data.message);
@@ -574,13 +625,13 @@ function Home({ phone, onLogout }) {
 //// 📞 ዝተስተኻኸለ ናይ ምድዋል ሎጂክ (Twilio Ready)
 
 const startCall = async (customNumber = null) => {
-  const targetNumber = String(customNumber || number || "").trim(); 
+  const targetNumber = String(customNumber || number || "").trim();
   if (!targetNumber || targetNumber.length < 8) return alert("በጃካ ቅኑዕ ቁጺሪ የቱ");
   if (secondsLeft <= 0) return alert("No minutes left!");
 
   setIsCalling(true);
   setCallStatus('ringing');
-  
+
   // ንግዚኡ ናይ ሪንግ ድምጺ ንምስማዕ
   audioRef.current.volume = isSpeakerOn ? 1.0 : 0.2;
   audioRef.current.loop = true;
@@ -600,21 +651,36 @@ const startCall = async (customNumber = null) => {
     localStorage.setItem("userPhone", userPhone);
 
     // 🔗 ጻውዒት ናብ Backend (Twilio) ይለኣኽ
-    const response = await axios.post(`${BACKEND_URL}/api/auth/call/make-call`, {
-    fromNumber: userPhone, 
-    toNumber: targetNumber 
-});
+    const token = localStorage.getItem("token");
 
+    if (!token) {
+      alert("Authentication token is missing. Please login again.");
+      handleHangUp();
+      return;
+    }
+
+    const response = await axios.post(
+      `${BACKEND_URL}/api/auth/call/make-call`,
+      {
+        fromNumber: userPhone,
+        toNumber: targetNumber
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
+    );
     if (response.data.success) {
       // 🔥 Twilio ዝሃበና Call SID (መለለዪ ጻውዒት) ንዕጽውታ ክንጥቀመሉ ንዕቅቦ
       localStorage.setItem("currentCallSid", response.data.callSid);
-      
+
       // 💡 ንግዚኡ እቲ ስልኪ ምስ ተላዕለ (Answered ምስ ኮነ) ባዕሉ Connected ክኸውን እዚ ጌርናዮ ኣለና
       // setTimeout(() => {
       //   setIsAnswered(true);
       //   setCallStatus('connected');
       //   audioRef.current.pause();
-      // }, 5000); 
+      // }, 5000);
 
     } else {
       alert("Call failed: " + (response.data.msg || "Error"));
@@ -658,7 +724,7 @@ const startCall = async (customNumber = null) => {
     const newState = !isSpeakerOn;
     setIsSpeakerOn(newState);
     if (audioRef.current) {
-      audioRef.current.volume = newState ? 1.0 : 0.2; 
+      audioRef.current.volume = newState ? 1.0 : 0.2;
     }
   };
 
@@ -700,7 +766,7 @@ const startCall = async (customNumber = null) => {
         </div>
       );
     }
-    
+
     return (
       <div className="flex flex-col h-full justify-evenly">
         <div className="shrink-0 text-center relative h-16 flex items-center justify-center">
@@ -710,14 +776,14 @@ const startCall = async (customNumber = null) => {
               <p className="text-white/40 text-xs mt-1 italic tracking-widest">{number}</p>
             </div>
           ) : (
-            <input 
-              ref={inputRef} 
-              type="text" 
-              value={number} 
+            <input
+              ref={inputRef}
+              type="text"
+              value={number}
               inputMode="none"
-              className={`w-full max-w-[320px] px-2 bg-transparent text-white font-bold h-14 text-center outline-none italic tracking-widest caret-yellow-400 transition-all duration-150 ${getFontSizeClass()}`} 
-              style={{ caretWidth: '2px' }} 
-              onChange={() => {}} 
+              className={`w-full max-w-[320px] px-2 bg-transparent text-white font-bold h-14 text-center outline-none italic tracking-widest caret-yellow-400 transition-all duration-150 ${getFontSizeClass()}`}
+              style={{ caretWidth: '2px' }}
+              onChange={() => {}}
             />
           )}
         </div>
@@ -736,8 +802,8 @@ const startCall = async (customNumber = null) => {
             {isSpeakerOn ? <Volume2 size={22} /> : <VolumeX size={22} />}
           </button>
 
-          <button 
-            className={`p-6 rounded-full shadow-xl transition-all duration-300 ${isCalling ? 'bg-red-600 scale-110 shadow-red-500/20 rotate-[135deg]' : 'bg-green-500 active:scale-90 shadow-green-500/20'}`} 
+          <button
+            className={`p-6 rounded-full shadow-xl transition-all duration-300 ${isCalling ? 'bg-red-600 scale-110 shadow-red-500/20 rotate-[135deg]' : 'bg-green-500 active:scale-90 shadow-green-500/20'}`}
             onClick={() => {
               if (isCalling) {
                 handleHangUp();
@@ -775,7 +841,7 @@ const startCall = async (customNumber = null) => {
       </div>
 
       <div className="flex-1 w-full flex flex-col justify-between px-6 pb-2 min-h-0 overflow-hidden">
-        {renderTabContent()} 
+        {renderTabContent()}
       </div>
 
       <div className="w-full bg-black/90 backdrop-blur-xl border-t border-violet-900 flex justify-around items-center py-3 shrink-0">

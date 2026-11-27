@@ -10,7 +10,7 @@
 //   const navigate = useNavigate();
 //   const [phone, setPhone] = useState('');
 //   const [loading, setLoading] = useState(false);
-  
+
 //   // Admin States
 //   const [isAdminMode, setIsAdminMode] = useState(false);
 //   const [adminEmail, setAdminEmail] = useState('');
@@ -22,8 +22,8 @@
 //   //   setLoading(true);
 //   //   const fullPhoneNumber = `+${phone}`;
 //   //   try {
-//   //     const response = await axios.post("http://localhost:5000/api/auth/login", { 
-//   //       phone: fullPhoneNumber 
+//   //     const response = await axios.post("http://localhost:5000/api/auth/login", {
+//   //       phone: fullPhoneNumber
 //   //     });
 //   //     if (response.data.success) {
 //   //       localStorage.setItem("userPhone", fullPhoneNumber);
@@ -32,13 +32,13 @@
 //   //   } catch (err) {
 //   //     if (err.response && err.response.status === 404) {
 //   //       alert("እዚ ቁጽሪ እዚ ኣይተመዝገበን። በጃኻ ቅድሚ ሎጊን ምግባርካ ተመዝገብ!");
-//   //       navigate('/'); 
+//   //       navigate('/');
 //   //     } else {
 //   //       alert("ገለ ጸገም ተፈጢሩ።");
 //   //     }
 //   //   } finally { setLoading(false); }
 //   // };
-  
+
 //   const handleUserLogin = async (e) => {
 //     e.preventDefault();
 //     setLoading(true);
@@ -51,7 +51,7 @@
 //       const currentDeviceId = result.visitorId;
 
 //       // 2. ነቲ ቁጽሪ ስልክን Device IDን ብሓደ ናብ Backend ንልእኮ
-//       const response = await axios.post("https://habesha-phone-call-4.onrender.com/api/auth/login", { 
+//       const response = await axios.post("https://habeshatele.tech/api/auth/login", {
 //         phone: fullPhoneNumber,
 //         deviceId: currentDeviceId // <--- እታ ፍልይቲ ID ኣብዚ ትለኣኽ
 //       });
@@ -65,18 +65,18 @@
 //       if (err.response) {
 //         if (err.response.status === 404) {
 //           alert("እዚ ቁጽሪ እዚ ኣይተመዝገበን። በጃኻ ቅድሚ ሎጊን ምግባርካ ተመዝገብ!");
-//           navigate('/'); 
+//           navigate('/');
 //         } else if (err.response.status === 403) {
 //           // እቲ Device mismatch (403) ኣብዚ ይርአ
-//           alert(err.response.data.msg); 
+//           alert(err.response.data.msg);
 //         } else {
 //           alert("ገለ ጸገም ተፈጢሩ።");
 //         }
 //       } else {
 //         alert("Server Error. Please try again later.");
 //       }
-//     } finally { 
-//       setLoading(false); 
+//     } finally {
+//       setLoading(false);
 //     }
 //   };
 
@@ -85,9 +85,9 @@
 //     e.preventDefault();
 //     setLoading(true);
 //     try {
-//       const response = await axios.post("https://habesha-phone-call-4.onrender.com/api/auth/login-admin", { 
-//         email: adminEmail, 
-//         password: adminPass 
+//       const response = await axios.post("https://habeshatele.tech/api/auth/login-admin", {
+//         email: adminEmail,
+//         password: adminPass
 //       });
 //       if (response.data.isAdmin) {
 //         navigate("/admin-dashboard");
@@ -100,7 +100,7 @@
 //   return (
 //     <div className="fixed inset-0 bg-[#020617] flex items-center justify-center p-6 text-white font-sans">
 //       <div className="w-full max-w-md bg-white/5 p-8 rounded-3xl border border-white/10 backdrop-blur-xl shadow-2xl">
-        
+
 //         <div className="text-center mb-8">
 //           <h1 className="text-3xl font-black text-yellow-500 italic uppercase leading-none">Habesha Tele</h1>
 //           <p className="text-white/50 text-[10px] mt-2 font-bold uppercase tracking-widest">
@@ -123,8 +123,8 @@
 //                 required
 //               />
 //             </div>
-//             <button 
-//               type="submit" 
+//             <button
+//               type="submit"
 //               disabled={loading}
 //               className="w-full bg-yellow-500 text-black font-black p-4 rounded-2xl flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg shadow-yellow-500/20"
 //             >
@@ -155,8 +155,8 @@
 //                 required
 //               />
 //             </div>
-//             <button 
-//               type="submit" 
+//             <button
+//               type="submit"
 //               disabled={loading}
 //               className="w-full bg-red-600 text-white font-black p-4 rounded-2xl flex items-center justify-center gap-2 active:scale-95 transition-all"
 //             >
@@ -171,7 +171,7 @@
 //               <p className="text-xs text-white/30 font-medium">
 //                 New here? <span className="text-yellow-500 cursor-pointer font-bold hover:underline" onClick={() => navigate('/')}>Create Account</span>
 //               </p>
-//               <button 
+//               <button
 //                 onClick={() => setIsAdminMode(true)}
 //                 className="text-[10px] text-white/20 uppercase tracking-[0.2em] hover:text-white transition-colors"
 //               >
@@ -179,7 +179,7 @@
 //               </button>
 //             </>
 //           ) : (
-//             <button 
+//             <button
 //               onClick={() => setIsAdminMode(false)}
 //               className="text-xs text-yellow-500 font-bold hover:underline"
 //             >
@@ -230,7 +230,7 @@ function Login() {
       const currentDeviceId = result.visitorId;
 
       const response = await axios.post(
-        "https://habesha-phone-call-4.onrender.com/api/auth/login",
+        "https://habeshatele.tech/api/auth/login",
         {
           phone: fullPhoneNumber,
           deviceId: currentDeviceId
@@ -285,7 +285,7 @@ function Login() {
 
     try {
       const response = await axios.post(
-        "https://habesha-phone-call-4.onrender.com/api/auth/login-admin",
+        "https://habeshatele.tech/api/auth/login-admin",
         {
           email: adminEmail,
           password: adminPass
